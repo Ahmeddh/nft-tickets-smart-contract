@@ -1,0 +1,23 @@
+const { network } = require("hardhat")
+const { developmentChains } = require("../helper-hardhat-config")
+const { verify } = require("../utils/verify")
+
+module.exports = async ({ deployments, getNamedAccounts }) => {
+    const { deploy, log } = deployments
+    const { deployer } = await getNamedAccounts()
+
+    const nftEventTickets = await deploy("NftEventTickets", {
+        from: deployer,
+        log: true,
+        args: [],
+    })
+    log("---------------------------------------------------------------------------------")
+
+    if (!developmentChains.includes(network.name) && process.env.ETHERSCAN_API_KEY) {
+        log("Verifying.....")
+        await verify(nftEventTickets.address, [])
+        log("---------------------------------------------------------------------------------")
+    }
+}
+
+module.exports.tags = ["all", "tickets"]
