@@ -21,18 +21,16 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
     // Track minted NFTs for each tokenId
     mapping(uint256 => uint256) public minted;
 
-    constructor() ERC1155("ipfs://QmVHSXPu24jQx2VVKHh5dD8734HwqS3HsGC48NEfpE4J1V/{id}") {
-        // Set mint price and supply for standard ticket
-        mintPrice[TicketTypes.STANDARD] = 0.01 ether;
-        mintSupply[TicketTypes.STANDARD] = 800;
-
-        // Set mint price and supply for VIP ticket
-        mintPrice[TicketTypes.VIP] = 0.05 ether;
-        mintSupply[TicketTypes.VIP] = 200;
-
-        // Set mint price and supply for VVIP ticket
-        mintPrice[TicketTypes.VVIP] = 0.1 ether;
-        mintSupply[TicketTypes.VVIP] = 50;
+    constructor(
+        uint8[] memory ticketTypes,
+        uint256[] memory mintPrices,
+        uint256[] memory mintSupplies
+    ) ERC1155("ipfs://QmVHSXPu24jQx2VVKHh5dD8734HwqS3HsGC48NEfpE4J1V/{id}") {
+        // Iterate over the ticket types and set the mint price and supply for each
+        for (uint256 i = 0; i < ticketTypes.length; i++) {
+            mintPrice[TicketTypes(ticketTypes[i])] = mintPrices[i];
+            mintSupply[TicketTypes(ticketTypes[i])] = mintSupplies[i];
+        }
     }
 
     function mint(
