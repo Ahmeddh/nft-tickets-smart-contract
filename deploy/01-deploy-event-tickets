@@ -6,10 +6,18 @@ module.exports = async ({ deployments, getNamedAccounts }) => {
     const { deploy, log } = deployments
     const { deployer } = await getNamedAccounts()
 
+    const ticketNames = ["Standard", "VIP", "VVIP"]
+    const mintPrices = [
+        ethers.utils.parseEther("0.1"),
+        ethers.utils.parseEther("0.5"),
+        ethers.utils.parseEther("1"),
+    ]
+    const mintSupplies = [800, 200, 50]
+    arguments = [ticketNames, mintPrices, mintSupplies]
     const nftEventTickets = await deploy("NftEventTickets", {
         from: deployer,
         log: true,
-        args: [],
+        args: arguments,
     })
     log("---------------------------------------------------------------------------------")
 
