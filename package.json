@@ -4,7 +4,13 @@
   "main": "index.js",
   "license": "MIT",
   "devDependencies": {
+    "@nomiclabs/hardhat-ethers": "npm:hardhat-deploy-ethers",
+    "@nomiclabs/hardhat-etherscan": "^3.0.1",
+    "@nomiclabs/hardhat-waffle": "^2.0.3",
     "@openzeppelin/contracts": "4.8.0",
+    "ethereum-waffle": "^3.4.4",
+    "ethers": "^5.7.1",
+    "chai": "^4.3.7",
     "hardhat": "^2.12.4",
     "hardhat-deploy": "^0.11.22"
   }

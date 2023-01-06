@@ -7,93 +7,102 @@ import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol";
 
 contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
-    // Define an enum for the different ticket types
-    enum TicketTypes {
-        STANDARD,
-        VIP,
-        VVIP
-    }
-
     // Set the mint price and supply for each ticket type
-    mapping(TicketTypes => uint256) public mintPrice;
-    mapping(TicketTypes => uint256) public mintSupply;
+    struct TicketType {
+        uint256 id;
+        string name;
+        uint256 price;
+        uint256 supply;
+    }
+    // Define an enum for the different ticket types
+    TicketType[] public ticketTypes;
 
     // Track minted NFTs for each tokenId
     mapping(uint256 => uint256) public minted;
 
     constructor(
-        uint8[] memory ticketTypes,
+        string[] memory ticketTypeNames,
         uint256[] memory mintPrices,
         uint256[] memory mintSupplies
     ) ERC1155("ipfs://QmVHSXPu24jQx2VVKHh5dD8734HwqS3HsGC48NEfpE4J1V/{id}") {
-        // Iterate over the ticket types and set the mint price and supply for each
-        for (uint256 i = 0; i < ticketTypes.length; i++) {
-            mintPrice[TicketTypes(ticketTypes[i])] = mintPrices[i];
-            mintSupply[TicketTypes(ticketTypes[i])] = mintSupplies[i];
+        for (uint256 i = 0; i < ticketTypeNames.length; i++) {
+            ticketTypes.push(TicketType(i, ticketTypeNames[i], mintPrices[i], mintSupplies[i]));
         }
     }
 
     function mint(
         address account,
-        uint8 ticketType,
+        uint256 ticketTypeId,
         uint256 amount,
         bytes memory data
     ) public payable onlyOwner {
-        // Check that the ticket type is valid
-        require(
-            ticketType >= uint8(TicketTypes.STANDARD) && ticketType <= uint8(TicketTypes.VVIP),
-            "Invalid ticket type"
-        );
+        TicketType memory ticketType = ticketTypes[ticketTypeId];
 
-        //get available supply
-        uint256 tokenId = uint256(ticketType);
+        // Create a single element array for the ticketTypeId
+        uint256[] memory ticketTypeIdArray = new uint256[](1);
+        // Assign the ticketTypeId value to the first element of the array
+        ticketTypeIdArray[0] = ticketTypeId;
+
+        // Create a single element array for the amount
+        uint256[] memory amountArray = new uint256[](1);
+        // Assign the amount value to the first element of the array
+        amountArray[0] = amount;
 
         // Check that the amount to mint is not greater than the available supply
-        uint256 availableSupply = mintSupply[TicketTypes(ticketType)] - minted[tokenId];
+        uint256 availableSupply = ticketType.supply - minted[ticketType.id];
         // Check that the mint price and supply for the specified ticket type are valid
-        require(mintPrice[TicketTypes(ticketType)] * amount == msg.value, "Invalid mint price");
-
+        require(ticketType.price * amount == msg.value, "Invalid mint price");
         require(amount <= availableSupply, "Amount to mint is greater than available supply");
 
-        _mint(account, tokenId, amount, data);
+        // Pass the ticketTypeId and amount as single element arrays
+        _beforeTokenTransfer(
+            msg.sender,
+            address(this),
+            account,
+            ticketTypeIdArray,
+            amountArray,
+            data
+        );
+        _mint(account, ticketType.id, amount, data);
 
         // Update the total number of copies minted for the tokenId
-        minted[tokenId] += amount;
+        minted[ticketType.id] += amount;
     }
 
     function mintBatch(
         address to,
-        uint8[] memory ticketTypes,
+        uint256[] memory ticketTypeIds,
         uint256[] memory amounts,
         bytes memory data
     ) public payable onlyOwner {
-        // Check that the mint price and supply for each specified ticket type are valid
-        for (uint256 i = 0; i < ticketTypes.length; i++) {
-            require(
-                mintPrice[TicketTypes(ticketTypes[i])] * amounts[i] == msg.value,
-                "Invalid mint price"
-            );
+        _beforeTokenTransfer(msg.sender, address(this), to, ticketTypeIds, amounts, data);
 
-            //get available supply
-            uint256 tokenId = uint256(ticketTypes[i]);
+        // Check that the mint price and supply for each specified ticket type are valid
+        for (uint256 i = 0; i < ticketTypeIds.length; i++) {
+            TicketType memory ticketType = ticketTypes[ticketTypeIds[i]];
+            require(ticketType.price * amounts[i] == msg.value, "Invalid mint price");
 
             // Check that the amount to mint is not greater than the available supply
-            uint256 availableSupply = mintSupply[TicketTypes(ticketTypes[i])] - minted[tokenId];
-
+            uint256 availableSupply = ticketType.supply - minted[ticketType.id];
             require(
                 amounts[i] <= availableSupply,
                 "Amount to mint is greater than available supply"
             );
-            require(mintSupply[TicketTypes(ticketTypes[i])] > 0, "Invalid mint supply");
+            require(ticketType.supply > 0, "Invalid mint supply");
         }
 
-        // Convert the ticket types to tokenIds
-        uint256[] memory tokenIds = new uint256[](ticketTypes.length);
-        for (uint256 i = 0; i < ticketTypes.length; i++) {
-            tokenIds[i] = uint256(ticketTypes[i]);
+        // Convert the ticket type IDs to token IDs
+        uint256[] memory tokenIds = new uint256[](ticketTypeIds.length);
+        for (uint256 i = 0; i < ticketTypeIds.length; i++) {
+            tokenIds[i] = ticketTypes[ticketTypeIds[i]].id;
         }
 
         _mintBatch(to, tokenIds, amounts, data);
+
+        // Update the total number of copies minted for each token ID
+        for (uint256 i = 0; i < ticketTypeIds.length; i++) {
+            minted[ticketTypes[ticketTypeIds[i]].id] += amounts[i];
+        }
     }
 
     function _beforeTokenTransfer(
@@ -104,26 +113,36 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
         uint256[] memory amounts,
         bytes memory data
     ) internal override(ERC1155, ERC1155Supply) whenNotPaused {
-        // Check that the mint price and supply for each specified tokenId are valid
+        // Check that the mint price and supply for each specified ticket type are valid
         for (uint256 i = 0; i < ids.length; i++) {
-            require(mintPrice[TicketTypes(ids[i])] > 0, "Invalid mint price");
-            require(mintSupply[TicketTypes(ids[i])] > 0, "Invalid mint supply");
+            TicketType memory ticketType = ticketTypes[ids[i]];
+            require(ticketType.price > 0, "Invalid mint price");
+            require(ticketType.supply > 0, "Invalid mint supply");
         }
 
         super._beforeTokenTransfer(operator, from, to, ids, amounts, data);
     }
 
     // Add get functions to retrieve the supply and price of a specific ticket type
-    function getSupply(uint8 ticketType) public view returns (uint256) {
-        return mintSupply[TicketTypes(ticketType)];
+    function getSupply(uint256 ticketTypeId) public view returns (uint256) {
+        return ticketTypes[ticketTypeId].supply;
     }
 
-    function getPrice(uint8 ticketType) public view returns (uint256) {
-        return mintPrice[TicketTypes(ticketType)];
+    function getPrice(uint256 ticketTypeId) public view returns (uint256) {
+        return ticketTypes[ticketTypeId].price;
     }
 
     // A getter function to return the number of copies minted for a given tokenId
     function getMinted(uint256 tokenId) public view returns (uint256) {
         return minted[tokenId];
+    }
+
+    //getter function for the ticket name
+    function getTicketName(uint256 ticketTypeId) public view returns (string memory) {
+        return ticketTypes[ticketTypeId].name;
+    }
+
+    function getTicketType(uint256 ticketTypeId) public view returns (TicketType memory) {
+        return ticketTypes[ticketTypeId];
     }
 }
