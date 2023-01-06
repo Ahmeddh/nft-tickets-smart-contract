@@ -35,7 +35,7 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
         uint256 ticketTypeId,
         uint256 amount,
         bytes memory data
-    ) public payable onlyOwner {
+    ) public payable {
         TicketType memory ticketType = ticketTypes[ticketTypeId];
 
         // Create a single element array for the ticketTypeId
@@ -74,7 +74,7 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
         uint256[] memory ticketTypeIds,
         uint256[] memory amounts,
         bytes memory data
-    ) public payable onlyOwner {
+    ) public payable {
         _beforeTokenTransfer(msg.sender, address(this), to, ticketTypeIds, amounts, data);
 
         // Check that the mint price and supply for each specified ticket type are valid
