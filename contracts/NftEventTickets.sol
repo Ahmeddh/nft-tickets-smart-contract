@@ -51,7 +51,7 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
         // Check that the amount to mint is not greater than the available supply
         uint256 availableSupply = ticketType.supply - minted[ticketType.id];
         // Check that the mint price and supply for the specified ticket type are valid
-        require(ticketType.price * amount == msg.value, "Invalid mint price");
+        require(ticketType.price * amount <= msg.value, "Invalid mint price");
         require(amount <= availableSupply, "Amount to mint is greater than available supply");
 
         // Pass the ticketTypeId and amount as single element arrays
