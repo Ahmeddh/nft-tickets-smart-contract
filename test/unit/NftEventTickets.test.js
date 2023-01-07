@@ -1,4 +1,4 @@
-const { assert } = require("chai")
+const { assert, expect } = require("chai")
 const { network, deployments, ethers } = require("hardhat")
 const { developmentChains } = require("../../helper-hardhat-config")
 
@@ -49,6 +49,46 @@ const { developmentChains } = require("../../helper-hardhat-config")
                       const name = await nftEventTickets.getTicketName(i)
                       assert.equal(name, expectedNames[i], "Name is not as expected")
                   }
+              })
+          })
+
+          describe("mint", () => {
+              //check the mint price is sent correctly
+              it("Check the mint price is sent with the tx or revert", async () => {
+                  await expect(
+                      nftEventTickets.mint(deployer.address, 0, 10, "0x00")
+                  ).to.revertedWith("Invalid mint price")
+              })
+
+              //check if the remaining token supply is less than or equal amount to mint
+              it("check if the remaining token supply is less than or equal amount to mint", async () => {
+                  const price = ethers.utils.parseEther("1") * 100
+                  await expect(
+                      nftEventTickets.mint(deployer.address, 2, 100, "0x00", {
+                          value: price.toString(),
+                      })
+                  ).to.be.revertedWith("Amount to mint is greater than available supply")
+              })
+
+              // Check if the Price is correctly sent
+              it("Check if the Price is correctly sent", async () => {
+                  const price = ethers.utils.parseEther("0.1") * 10
+                  await expect(
+                      nftEventTickets.mint(deployer.address, 0, 11, "0x00", {
+                          value: price.toString(),
+                      })
+                  ).to.be.revertedWith("Invalid mint price")
+              })
+
+              // Update the total number of copies minted for the tokenId
+              it("Update the total number of copies minted for the tokenId", async () => {
+                  const price = ethers.utils.parseEther("0.1") * 10
+                  const tx = await nftEventTickets.mint(deployer.address, 0, 10, "0x00", {
+                      value: price.toString(),
+                  })
+                  await tx.wait(1)
+                  const minted = await nftEventTickets.getMinted(0)
+                  assert.equal(minted, 10, "Minted amount has not been updated")
               })
           })
       })
