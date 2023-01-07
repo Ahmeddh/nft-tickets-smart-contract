@@ -48,12 +48,6 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
         // Assign the amount value to the first element of the array
         amountArray[0] = amount;
 
-        // Check that the amount to mint is not greater than the available supply
-        uint256 availableSupply = ticketType.supply - minted[ticketType.id];
-        // Check that the mint price and supply for the specified ticket type are valid
-        require(ticketType.price * amount <= msg.value, "Invalid mint price");
-        require(amount <= availableSupply, "Amount to mint is greater than available supply");
-
         // Pass the ticketTypeId and amount as single element arrays
         _beforeTokenTransfer(
             msg.sender,
@@ -63,7 +57,7 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
             amountArray,
             data
         );
-        _mint(account, ticketType.id, amount, data);
+        _mint(account, ticketTypeId, amount, data);
 
         // Update the total number of copies minted for the tokenId
         minted[ticketType.id] += amount;
@@ -77,27 +71,7 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
     ) public payable {
         _beforeTokenTransfer(msg.sender, address(this), to, ticketTypeIds, amounts, data);
 
-        // Check that the mint price and supply for each specified ticket type are valid
-        for (uint256 i = 0; i < ticketTypeIds.length; i++) {
-            TicketType memory ticketType = ticketTypes[ticketTypeIds[i]];
-            require(ticketType.price * amounts[i] == msg.value, "Invalid mint price");
-
-            // Check that the amount to mint is not greater than the available supply
-            uint256 availableSupply = ticketType.supply - minted[ticketType.id];
-            require(
-                amounts[i] <= availableSupply,
-                "Amount to mint is greater than available supply"
-            );
-            require(ticketType.supply > 0, "Invalid mint supply");
-        }
-
-        // Convert the ticket type IDs to token IDs
-        uint256[] memory tokenIds = new uint256[](ticketTypeIds.length);
-        for (uint256 i = 0; i < ticketTypeIds.length; i++) {
-            tokenIds[i] = ticketTypes[ticketTypeIds[i]].id;
-        }
-
-        _mintBatch(to, tokenIds, amounts, data);
+        _mintBatch(to, ticketTypeIds, amounts, data);
 
         // Update the total number of copies minted for each token ID
         for (uint256 i = 0; i < ticketTypeIds.length; i++) {
@@ -116,8 +90,13 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
         // Check that the mint price and supply for each specified ticket type are valid
         for (uint256 i = 0; i < ids.length; i++) {
             TicketType memory ticketType = ticketTypes[ids[i]];
-            require(ticketType.price > 0, "Invalid mint price");
-            require(ticketType.supply > 0, "Invalid mint supply");
+            require(ticketType.price * amounts[i] == msg.value, "Invalid mint price");
+            require(ticketType.supply >= amounts[i], "Invalid mint supply");
+            uint256 availableSupply = ticketType.supply - minted[ticketType.id];
+            require(
+                amounts[i] <= availableSupply,
+                "Amount to mint is greater than available supply"
+            );
         }
 
         super._beforeTokenTransfer(operator, from, to, ids, amounts, data);

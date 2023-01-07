@@ -52,7 +52,7 @@ const { developmentChains } = require("../../helper-hardhat-config")
               })
           })
 
-          describe("mint", () => {
+          describe("mint function tests", () => {
               //check the mint price is sent correctly
               it("Check the mint price is sent with the tx or revert", async () => {
                   await expect(
@@ -61,13 +61,13 @@ const { developmentChains } = require("../../helper-hardhat-config")
               })
 
               //check if the remaining token supply is less than or equal amount to mint
-              it("check if the remaining token supply is less than or equal amount to mint", async () => {
+              it("check if the mint only accept correct supply amount", async () => {
                   const price = ethers.utils.parseEther("1") * 100
                   await expect(
                       nftEventTickets.mint(deployer.address, 2, 100, "0x00", {
                           value: price.toString(),
                       })
-                  ).to.be.revertedWith("Amount to mint is greater than available supply")
+                  ).to.be.revertedWith("Invalid mint supply")
               })
 
               // Check if the Price is correctly sent
