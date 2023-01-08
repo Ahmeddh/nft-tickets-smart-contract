@@ -23,6 +23,9 @@ module.exports = {
     networks: {
         hardhat: {
             chainId: 31337,
+            accounts: {
+                accountsBalance: "100000000000000000000000", // 1000 ether
+            },
             // forking: {
             //     url: MAINNET_RPC_URL,
             // },
@@ -49,6 +52,12 @@ module.exports = {
                 version: "0.4.19",
             },
         ],
+        settings: {
+            optimizer: {
+                enabled: true,
+                runs: 200,
+            },
+        },
     },
     etherscan: {
         apiKey: ETHERSCAN_API_KEY,

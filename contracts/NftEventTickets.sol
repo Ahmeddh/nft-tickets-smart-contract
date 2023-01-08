@@ -6,6 +6,8 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol";
 
+error NftEventTickets__ValueIsNotSufficient(uint256 totalCost, uint256 sentValue);
+
 contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
     // Set the mint price and supply for each ticket type
     struct TicketType {
@@ -88,9 +90,10 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
         bytes memory data
     ) internal override(ERC1155, ERC1155Supply) whenNotPaused {
         // Check that the mint price and supply for each specified ticket type are valid
+        uint256 totalCost = 0;
         for (uint256 i = 0; i < ids.length; i++) {
             TicketType memory ticketType = ticketTypes[ids[i]];
-            require(ticketType.price * amounts[i] == msg.value, "Invalid mint price");
+            totalCost += amounts[i] * ticketType.price;
             require(ticketType.supply >= amounts[i], "Invalid mint supply");
             uint256 availableSupply = ticketType.supply - minted[ticketType.id];
             require(
@@ -98,6 +101,10 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
                 "Amount to mint is greater than available supply"
             );
         }
+        if (totalCost > msg.value) {
+            revert NftEventTickets__ValueIsNotSufficient(totalCost, msg.value);
+        }
+        // require(totalCost == msg.value, "Invalid mint price");
 
         super._beforeTokenTransfer(operator, from, to, ids, amounts, data);
     }
