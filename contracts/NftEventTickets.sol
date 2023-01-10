@@ -11,21 +11,22 @@ contract NftEventTickets is ERC1155Supply, Ownable {
     mapping(uint256 => string) public _uris;
     // Mapping for token prices
     mapping(uint256 => uint256) public prices;
-    // Mapping for minted tokens
-    mapping(uint256 => uint256) public minted;
     // Mapping for totalSupply tokens
     mapping(uint256 => uint256) public supplies;
 
     constructor(
-        uint256[] memory _tokenIds,
         uint256[] memory _prices,
         uint256[] memory _supplies,
         string[] memory _tokenURIs
     ) ERC1155("") {
-        for (uint256 i = 0; i < _tokenIds.length; i++) {
-            prices[_tokenIds[i]] = _prices[i];
-            supplies[_tokenIds[i]] = _supplies[i];
-            setTokenUri(_tokenIds[i], _tokenURIs[i]);
+        require(
+            _prices.length == _supplies.length && _supplies.length == _tokenURIs.length,
+            "Invalid constructor pramaters"
+        );
+        for (uint256 i = 0; i < _prices.length; i++) {
+            prices[i] = _prices[i];
+            supplies[i] = _supplies[i];
+            setTokenUri(i, _tokenURIs[i]);
         }
     }
 
@@ -33,7 +34,7 @@ contract NftEventTickets is ERC1155Supply, Ownable {
         return (_uris[tokenId]);
     }
 
-    function setTokenUri(uint256 tokenId, string memory tokenUri) public onlyOwner {
+    function setTokenUri(uint256 tokenId, string memory tokenUri) internal {
         _uris[tokenId] = tokenUri;
     }
 
@@ -41,7 +42,7 @@ contract NftEventTickets is ERC1155Supply, Ownable {
         return supplies[tokenId] >= amount;
     }
 
-    function mint(uint256 tokenId, uint256 amount) public onlyOwner {
+    function mint(uint256 tokenId, uint256 amount) public {
         // Create a single element array for the tokenId
         uint256[] memory tokenIdArray = new uint256[](1);
         // Assign the tokenId value to the first element of the array
@@ -81,7 +82,7 @@ contract NftEventTickets is ERC1155Supply, Ownable {
         uint256 totalCost = 0;
         // Loop through the token ids and check that they are valid
         for (uint256 i = 0; i < ids.length; i++) {
-            require(supplies[ids[i]] >= amounts[i], "Invalid token id");
+            require(supplies[ids[i]] - totalSupply(ids[i]) >= amounts[i], "Invalid supply");
             totalCost += amounts[i] * prices[i];
             // Update the total supply of the token id
             supplies[ids[i]] += amounts[i];
@@ -95,6 +96,6 @@ contract NftEventTickets is ERC1155Supply, Ownable {
 
     // A getter function to return the number of copies minted for a given tokenId
     function getMinted(uint256 tokenId) public view returns (uint256) {
-        return minted[tokenId];
+        return totalSupply(tokenId);
     }
 }

@@ -6,7 +6,6 @@ module.exports = async ({ deployments, getNamedAccounts }) => {
     const { deploy, log } = deployments
     const { deployer } = await getNamedAccounts()
 
-    const ticketNames = ["Standard", "VIP", "VVIP"]
     const mintPrices = [
         ethers.utils.parseEther("0.01"),
         ethers.utils.parseEther("0.05"),
@@ -18,7 +17,7 @@ module.exports = async ({ deployments, getNamedAccounts }) => {
         "ipfs://QmVHSXPu24jQx2VVKHh5dD8734HwqS3HsGC48NEfpE4J1V/2",
         "ipfs://QmVHSXPu24jQx2VVKHh5dD8734HwqS3HsGC48NEfpE4J1V//3",
     ]
-    arguments = [ticketNames, mintPrices, mintSupplies, uris]
+    arguments = [mintPrices, mintSupplies, uris]
     const nftEventTickets = await deploy("NftEventTickets", {
         from: deployer,
         log: true,
