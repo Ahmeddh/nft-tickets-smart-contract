@@ -6,79 +6,66 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol";
 
-error NftEventTickets__ValueIsNotSufficient(uint256 totalCost, uint256 sentValue);
-
-contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
-    // Set the mint price and supply for each ticket type
-    struct TicketType {
-        uint256 id;
-        string name;
-        uint256 price;
-        uint256 supply;
-    }
-    // Define an enum for the different ticket types
-    TicketType[] public ticketTypes;
-
-    // Track minted NFTs for each tokenId
+contract NftEventTickets is ERC1155Supply, Ownable {
+    // Mapping for token URIs
+    mapping(uint256 => string) public _uris;
+    // Mapping for token prices
+    mapping(uint256 => uint256) public prices;
+    // Mapping for minted tokens
     mapping(uint256 => uint256) public minted;
+    // Mapping for totalSupply tokens
+    mapping(uint256 => uint256) public supplies;
 
     constructor(
-        string[] memory ticketTypeNames,
-        uint256[] memory mintPrices,
-        uint256[] memory mintSupplies
-    ) ERC1155("ipfs://QmVHSXPu24jQx2VVKHh5dD8734HwqS3HsGC48NEfpE4J1V/{id}") {
-        for (uint256 i = 0; i < ticketTypeNames.length; i++) {
-            ticketTypes.push(TicketType(i, ticketTypeNames[i], mintPrices[i], mintSupplies[i]));
+        uint256[] memory _tokenIds,
+        uint256[] memory _prices,
+        uint256[] memory _supplies,
+        string[] memory _tokenURIs
+    ) ERC1155("") {
+        for (uint256 i = 0; i < _tokenIds.length; i++) {
+            prices[_tokenIds[i]] = _prices[i];
+            supplies[_tokenIds[i]] = _supplies[i];
+            setTokenUri(_tokenIds[i], _tokenURIs[i]);
         }
     }
 
-    function mint(
-        address account,
-        uint256 ticketTypeId,
-        uint256 amount,
-        bytes memory data
-    ) public payable {
-        TicketType memory ticketType = ticketTypes[ticketTypeId];
+    function uri(uint256 tokenId) public view override returns (string memory) {
+        return (_uris[tokenId]);
+    }
 
-        // Create a single element array for the ticketTypeId
-        uint256[] memory ticketTypeIdArray = new uint256[](1);
-        // Assign the ticketTypeId value to the first element of the array
-        ticketTypeIdArray[0] = ticketTypeId;
+    function setTokenUri(uint256 tokenId, string memory tokenUri) public onlyOwner {
+        _uris[tokenId] = tokenUri;
+    }
+
+    function _isValidSupply(uint256 tokenId, uint256 amount) internal view returns (bool) {
+        return supplies[tokenId] >= amount;
+    }
+
+    function mint(uint256 tokenId, uint256 amount) public onlyOwner {
+        // Create a single element array for the tokenId
+        uint256[] memory tokenIdArray = new uint256[](1);
+        // Assign the tokenId value to the first element of the array
+        tokenIdArray[0] = tokenId;
 
         // Create a single element array for the amount
         uint256[] memory amountArray = new uint256[](1);
         // Assign the amount value to the first element of the array
         amountArray[0] = amount;
-
-        // Pass the ticketTypeId and amount as single element arrays
         _beforeTokenTransfer(
             msg.sender,
             address(this),
-            account,
-            ticketTypeIdArray,
+            msg.sender,
+            tokenIdArray,
             amountArray,
-            data
+            "0x00"
         );
-        _mint(account, ticketTypeId, amount, data);
-
-        // Update the total number of copies minted for the tokenId
-        minted[ticketType.id] += amount;
+        _mint(msg.sender, tokenId, amount, "0x00");
     }
 
-    function mintBatch(
-        address to,
-        uint256[] memory ticketTypeIds,
-        uint256[] memory amounts,
-        bytes memory data
-    ) public payable {
-        _beforeTokenTransfer(msg.sender, address(this), to, ticketTypeIds, amounts, data);
+    function mintBatch(uint256[] memory ticketTypeIds, uint256[] memory amounts) public payable {
+        _beforeTokenTransfer(msg.sender, address(this), msg.sender, ticketTypeIds, amounts, "0x00");
 
-        _mintBatch(to, ticketTypeIds, amounts, data);
-
-        // Update the total number of copies minted for each token ID
-        for (uint256 i = 0; i < ticketTypeIds.length; i++) {
-            minted[ticketTypes[ticketTypeIds[i]].id] += amounts[i];
-        }
+        _mintBatch(msg.sender, ticketTypeIds, amounts, "0x00");
     }
 
     function _beforeTokenTransfer(
@@ -88,47 +75,26 @@ contract NftEventTickets is ERC1155, Ownable, Pausable, ERC1155Supply {
         uint256[] memory ids,
         uint256[] memory amounts,
         bytes memory data
-    ) internal override(ERC1155, ERC1155Supply) whenNotPaused {
-        // Check that the mint price and supply for each specified ticket type are valid
-        uint256 totalCost = 0;
-        for (uint256 i = 0; i < ids.length; i++) {
-            TicketType memory ticketType = ticketTypes[ids[i]];
-            totalCost += amounts[i] * ticketType.price;
-            require(ticketType.supply >= amounts[i], "Invalid mint supply");
-            uint256 availableSupply = ticketType.supply - minted[ticketType.id];
-            require(
-                amounts[i] <= availableSupply,
-                "Amount to mint is greater than available supply"
-            );
-        }
-        if (totalCost > msg.value) {
-            revert NftEventTickets__ValueIsNotSufficient(totalCost, msg.value);
-        }
-        // require(totalCost == msg.value, "Invalid mint price");
-
+    ) internal virtual override(ERC1155Supply) {
+        // Call the parent implementation of _beforeTokenTransfer
         super._beforeTokenTransfer(operator, from, to, ids, amounts, data);
+        uint256 totalCost = 0;
+        // Loop through the token ids and check that they are valid
+        for (uint256 i = 0; i < ids.length; i++) {
+            require(supplies[ids[i]] >= amounts[i], "Invalid token id");
+            totalCost += amounts[i] * prices[i];
+            // Update the total supply of the token id
+            supplies[ids[i]] += amounts[i];
+        }
+        require(msg.value == totalCost, "Invalid total value sent");
     }
 
-    // Add get functions to retrieve the supply and price of a specific ticket type
-    function getSupply(uint256 ticketTypeId) public view returns (uint256) {
-        return ticketTypes[ticketTypeId].supply;
-    }
-
-    function getPrice(uint256 ticketTypeId) public view returns (uint256) {
-        return ticketTypes[ticketTypeId].price;
+    function getPrice(uint256 tokenId) public view returns (uint256) {
+        return prices[tokenId];
     }
 
     // A getter function to return the number of copies minted for a given tokenId
     function getMinted(uint256 tokenId) public view returns (uint256) {
         return minted[tokenId];
-    }
-
-    //getter function for the ticket name
-    function getTicketName(uint256 ticketTypeId) public view returns (string memory) {
-        return ticketTypes[ticketTypeId].name;
-    }
-
-    function getTicketType(uint256 ticketTypeId) public view returns (TicketType memory) {
-        return ticketTypes[ticketTypeId];
     }
 }

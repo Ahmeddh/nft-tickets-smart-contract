@@ -13,7 +13,12 @@ module.exports = async ({ deployments, getNamedAccounts }) => {
         ethers.utils.parseEther("0.1"),
     ]
     const mintSupplies = [100, 50, 10]
-    arguments = [ticketNames, mintPrices, mintSupplies]
+    const uris = [
+        "ipfs://QmVHSXPu24jQx2VVKHh5dD8734HwqS3HsGC48NEfpE4J1V/1",
+        "ipfs://QmVHSXPu24jQx2VVKHh5dD8734HwqS3HsGC48NEfpE4J1V/2",
+        "ipfs://QmVHSXPu24jQx2VVKHh5dD8734HwqS3HsGC48NEfpE4J1V//3",
+    ]
+    arguments = [ticketNames, mintPrices, mintSupplies, uris]
     const nftEventTickets = await deploy("NftEventTickets", {
         from: deployer,
         log: true,
