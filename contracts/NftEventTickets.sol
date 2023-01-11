@@ -31,7 +31,7 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
         return
             string(
                 abi.encodePacked(
-                    "https://ipfs.io/ipfs/bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/",
+                    "ipfs://bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/",
                     Strings.toString(_tokenid),
                     ".json"
                 )
@@ -83,7 +83,10 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
         // Loop through the token ids and check that they are valid
         for (uint256 i = 0; i < ids.length; i++) {
             require(ids[i] >= 0 && ids[i] < s_tokenIdCount, "NftEventTickets__TokenIdDontExist");
-            require(supplies[ids[i]] >= amounts[i], "NftEventTickets__InvalidMintSupply");
+            require(
+                supplies[ids[i]] - totalSupply(ids[i]) >= amounts[i],
+                "NftEventTickets__InvalidMintSupply"
+            );
             totalCost += amounts[i] * prices[i];
             // Update the total supply of the token id
             supplies[ids[i]] += amounts[i];
