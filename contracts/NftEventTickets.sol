@@ -1,47 +1,48 @@
 // SPDX-License-Identifier: MIT
 pragma solidity ^0.8.9;
 
-import "@openzeppelin/contracts/token/ERC1155/ERC1155.sol";
 import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol";
+import "@openzeppelin/contracts/utils/Strings.sol";
 
-contract NftEventTickets is ERC1155Supply, Ownable {
-    // Mapping for token URIs
-    mapping(uint256 => string) public _uris;
+contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     // Mapping for token prices
     mapping(uint256 => uint256) public prices;
-    // Mapping for minted tokens
-    mapping(uint256 => uint256) public minted;
+
     // Mapping for totalSupply tokens
     mapping(uint256 => uint256) public supplies;
+    uint256 public s_tokenIdCount;
 
     constructor(
-        uint256[] memory _tokenIds,
         uint256[] memory _prices,
         uint256[] memory _supplies,
-        string[] memory _tokenURIs
-    ) ERC1155("") {
-        for (uint256 i = 0; i < _tokenIds.length; i++) {
-            prices[_tokenIds[i]] = _prices[i];
-            supplies[_tokenIds[i]] = _supplies[i];
-            setTokenUri(_tokenIds[i], _tokenURIs[i]);
+        string memory _tokenURI
+    ) ERC1155(_tokenURI) {
+        require(_prices.length == _supplies.length, "Invalid constructor arguments");
+        for (uint256 i = 0; i < _prices.length; i++) {
+            prices[i] = _prices[i];
+            supplies[i] = _supplies[i];
+            s_tokenIdCount++;
         }
     }
 
-    function uri(uint256 tokenId) public view override returns (string memory) {
-        return (_uris[tokenId]);
-    }
-
-    function setTokenUri(uint256 tokenId, string memory tokenUri) public onlyOwner {
-        _uris[tokenId] = tokenUri;
+    function uri(uint256 _tokenid) public pure override returns (string memory) {
+        return
+            string(
+                abi.encodePacked(
+                    "https://ipfs.io/ipfs/bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/",
+                    Strings.toString(_tokenid),
+                    ".json"
+                )
+            );
     }
 
     function _isValidSupply(uint256 tokenId, uint256 amount) internal view returns (bool) {
         return supplies[tokenId] >= amount;
     }
 
-    function mint(uint256 tokenId, uint256 amount) public onlyOwner {
+    function mint(uint256 tokenId, uint256 amount) public payable {
         // Create a single element array for the tokenId
         uint256[] memory tokenIdArray = new uint256[](1);
         // Assign the tokenId value to the first element of the array
@@ -75,26 +76,27 @@ contract NftEventTickets is ERC1155Supply, Ownable {
         uint256[] memory ids,
         uint256[] memory amounts,
         bytes memory data
-    ) internal virtual override(ERC1155Supply) {
+    ) internal virtual override {
         // Call the parent implementation of _beforeTokenTransfer
         super._beforeTokenTransfer(operator, from, to, ids, amounts, data);
         uint256 totalCost = 0;
         // Loop through the token ids and check that they are valid
         for (uint256 i = 0; i < ids.length; i++) {
-            require(supplies[ids[i]] >= amounts[i], "Invalid token id");
+            require(ids[i] >= 0 && ids[i] < s_tokenIdCount, "NftEventTickets__TokenIdDontExist");
+            require(supplies[ids[i]] >= amounts[i], "NftEventTickets__InvalidMintSupply");
             totalCost += amounts[i] * prices[i];
             // Update the total supply of the token id
             supplies[ids[i]] += amounts[i];
         }
-        require(msg.value == totalCost, "Invalid total value sent");
+        require(msg.value == totalCost, "NftEventTickets__ValueIsNotSufficient");
     }
 
     function getPrice(uint256 tokenId) public view returns (uint256) {
         return prices[tokenId];
     }
 
-    // A getter function to return the number of copies minted for a given tokenId
-    function getMinted(uint256 tokenId) public view returns (uint256) {
-        return minted[tokenId];
+    // A getter function to return the number of copies that can be minted for a given tokenId
+    function getTotalSupply(uint256 tokenId) public view returns (uint256) {
+        return supplies[tokenId];
     }
 }

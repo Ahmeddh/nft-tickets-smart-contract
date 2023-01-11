@@ -23,6 +23,7 @@ module.exports = {
     networks: {
         hardhat: {
             chainId: 31337,
+            allowUnlimitedContractSize: true,
             accounts: {
                 accountsBalance: "100000000000000000000000", // 1000 ether
             },
