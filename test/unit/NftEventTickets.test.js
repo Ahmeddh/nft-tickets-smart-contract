@@ -43,6 +43,21 @@ const { developmentChains } = require("../../helper-hardhat-config")
               })
           })
 
+          describe("uri function test", () => {
+              it("Get the uri correctly", async () => {
+                  let uri
+                  const expectedUris = [
+                      "ipfs://bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/0.json",
+                      "ipfs://bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/1.json",
+                      "ipfs://bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/2.json",
+                  ]
+                  for (i = 0; i < expectedUris.length; i++) {
+                      uri = await nftEventTickets.uri(i)
+                      assert.equal(uri, expectedUris[i], `URI no ${i} is not valid`)
+                  }
+              })
+          })
+
           describe("mint function tests", () => {
               //check the mint price is sent correctly
               it("Check the mint price is sent with the tx or revert", async () => {
@@ -107,8 +122,7 @@ const { developmentChains } = require("../../helper-hardhat-config")
               it("Check if the remaining token supply is less than or equal amount to mint", async () => {
                   const ticketTypeIds = [0, 2]
                   const amounts = [1, 11]
-                  const price =
-                      ethers.utils.parseEther("0.01") + ethers.utils.parseEther("0.1") * 11
+                  const price = ethers.utils.parseEther((0.01 + 0.1 * 11).toString())
                   await expect(
                       nftEventTickets.mintBatch(ticketTypeIds, amounts, {
                           value: price.toString(),
@@ -127,12 +141,23 @@ const { developmentChains } = require("../../helper-hardhat-config")
                   ).to.be.revertedWith("NftEventTickets__ValueIsNotSufficient")
               })
 
+              it("Check if wrong tokenId is not allowed", async () => {
+                  //TODO: Allow mintbatch to mint some of the tokenIds not all like in this test, currently returns an error
+                  const ticketTypeIds = [3, 1, 2]
+                  const amounts = [1, 2, 2]
+                  const price = ethers.utils.parseEther((0.01 + 0.05 * 2 + 0.1 * 2).toString())
+                  await expect(
+                      nftEventTickets.mintBatch(ticketTypeIds, amounts, {
+                          value: price.toString(),
+                      })
+                  ).to.be.revertedWith("NftEventTickets__TokenIdDontExist")
+              })
+
               it("Check if it mint successfully and update the minted mapping", async () => {
                   //TODO: Allow mintbatch to mint some of the tokenIds not all like in this test, currently returns an error
                   const ticketTypeIds = [0, 1, 2]
                   const amounts = [1, 2, 2]
                   const price = ethers.utils.parseEther((0.01 + 0.05 * 2 + 0.1 * 2).toString())
-                  console.log(price.toString())
                   const tx = await nftEventTickets.mintBatch(ticketTypeIds, amounts, {
                       value: price.toString(),
                   })

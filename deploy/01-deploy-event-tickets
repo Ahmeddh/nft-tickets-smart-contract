@@ -17,7 +17,7 @@ module.exports = async ({ deployments, getNamedAccounts }) => {
     arguments = [
         mintPrices,
         mintSupplies,
-        "ipfs://QmVHSXPu24jQx2VVKHh5dD8734HwqS3HsGC48NEfpE4J1V/{id}.json",
+        "ipfs://bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/{id}.json",
     ]
     const nftEventTickets = await deploy("NftEventTickets", {
         from: deployer,
