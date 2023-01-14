@@ -1,6 +1,9 @@
 const { assert, expect } = require("chai")
-const { network, deployments, ethers } = require("hardhat")
+const { network, deployments, hardhatNetwork, ethers } = require("hardhat")
 const { developmentChains } = require("../../helper-hardhat-config")
+const fs = require("fs")
+const { expectRevert } = require("@openzeppelin/test-helpers")
+const path = require("path")
 
 !developmentChains.includes(network.name)
     ? describe.skip
@@ -40,6 +43,34 @@ const { developmentChains } = require("../../helper-hardhat-config")
                           "Supply are not as expected"
                       )
                   }
+              })
+              it("Set TokenId Count correctly", async () => {
+                  const tokenIdCount = await nftEventTickets.getTokenIdCount()
+                  assert.equal(tokenIdCount, 3, "TokenId count is not set correctly")
+              })
+              it("Does not accept wrong parameters", async () => {
+                  const filePath = path.resolve(
+                      __dirname,
+                      "../../",
+                      "constants/NFT_EVENT_TICKETS.json"
+                  )
+                  const file = fs.readFileSync(filePath, "utf8")
+                  const contractData = JSON.parse(file)
+                  const abi = contractData.abi
+                  const bytecode = contractData.bytecode
+                  const factory = new ethers.ContractFactory(abi, bytecode, deployer)
+                  const mintPrices = [
+                      ethers.utils.parseEther("0.01"),
+                      ethers.utils.parseEther("0.05"),
+                      ethers.utils.parseEther("0.1"),
+                  ]
+                  const mintSupplies = [10, 10]
+                  const tokenUri =
+                      "ipfs://bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/"
+                  await expectRevert(
+                      factory.deploy(mintPrices, mintSupplies, tokenUri),
+                      "Invalid constructor arguments"
+                  )
               })
           })
 

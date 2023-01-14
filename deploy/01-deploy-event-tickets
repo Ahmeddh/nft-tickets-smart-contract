@@ -6,7 +6,6 @@ module.exports = async ({ deployments, getNamedAccounts }) => {
     const { deploy, log } = deployments
     const { deployer } = await getNamedAccounts()
 
-    const ticketNames = ["Standard", "VIP", "VVIP"]
     const mintPrices = [
         ethers.utils.parseEther("0.01"),
         ethers.utils.parseEther("0.05"),

@@ -102,4 +102,8 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     function getTotalSupply(uint256 tokenId) public view returns (uint256) {
         return supplies[tokenId];
     }
+
+    function getTokenIdCount() public view returns (uint256) {
+        return s_tokenIdCount;
+    }
 }
