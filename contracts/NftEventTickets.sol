@@ -64,6 +64,7 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     }
 
     function mintBatch(uint256[] memory ticketTypeIds, uint256[] memory amounts) public payable {
+        require(ticketTypeIds.length==amounts.length,"NftEventTickets__InvalidArguments");
         _beforeTokenTransfer(msg.sender, address(this), msg.sender, ticketTypeIds, amounts, "0x00");
 
         _mintBatch(msg.sender, ticketTypeIds, amounts, "0x00");

@@ -149,6 +149,19 @@ const path = require("path")
                   ).to.be.revertedWith("NftEventTickets__ValueIsNotSufficient")
               })
 
+              //Check if wrong arguments are passed to mintBatch
+              it("Revert if wrong arguments are passed", async () => {
+                  //TODO: Allow mintbatch to mint some of the tokenIds not all like in this test, currently returns an error
+                  const ticketTypeIds = [1, 2]
+                  const amounts = [1, 2, 2]
+                  const price = ethers.utils.parseEther((0.01 + 0.05 * 2 + 0.1 * 2).toString())
+                  await expect(
+                      nftEventTickets.mintBatch(ticketTypeIds, amounts, {
+                          value: price.toString(),
+                      })
+                  ).to.be.revertedWith("NftEventTickets__InvalidArguments")
+              })
+
               // Check if the remaining token supply is less than or equal amount to mint
               it("Check if the remaining token supply is less than or equal amount to mint", async () => {
                   const ticketTypeIds = [0, 2]
