@@ -1,12 +1,10 @@
 import { BigNumber } from "ethers"
-// import { network, ethers } from "hardhat"
 import { developmentChains } from "../helper-hardhat-config"
 import { verify } from "../utils/verify"
-import { NftEventTickets } from "../typechain-types";
 import { HardhatRuntimeEnvironment } from "hardhat/types"
+import { DeployFunction } from "hardhat-deploy/types"
 
-module.exports = async (hre: HardhatRuntimeEnvironment) => {
-    // const { deploy, log } = deployments
+const deployNftEventTickets: DeployFunction = async (hre: HardhatRuntimeEnvironment) => {
     const { deployments, getNamedAccounts, network, ethers } = hre
     const { deployer } = await getNamedAccounts()
     const { deploy, log } = deployments
@@ -31,13 +29,13 @@ module.exports = async (hre: HardhatRuntimeEnvironment) => {
         log: true
     })
 
-    console.log("---------------------------------------------------------------------------------")
+    log("---------------------------------------------------------------------------------")
 
     if (!developmentChains.includes(network.name) && process.env.ETHERSCAN_API_KEY) {
-        console.log("Verifying.....")
+        log("Verifying.....")
         await verify(nftEventTickets.address, [args])
-        console.log("---------------------------------------------------------------------------------")
+        log("---------------------------------------------------------------------------------")
     }
 }
-
-module.exports.tags = ["all", "tickets"]
+export default deployNftEventTickets
+deployNftEventTickets.tags = ["all", "tickets"]
