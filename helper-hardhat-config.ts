@@ -18,15 +18,9 @@ const networkConfig = {
     },
 }
 
-const DECIMALS = "18"
-const INITIAL_ANSWER = "3000000000000000000000"
-const INITIAL_PRICE = 0.02e18
-const developmentChains = ["hardhat", "localhost"]
+export const DECIMALS: string = "18"
+export const INITIAL_ANSWER: string = "3000000000000000000000"
+export const INITIAL_PRICE: number = 0.02e18
+export const developmentChains: string[] = ["hardhat", "localhost"]
 
-module.exports = {
-    networkConfig,
-    developmentChains,
-    DECIMALS,
-    INITIAL_PRICE,
-    INITIAL_ANSWER,
-}
+

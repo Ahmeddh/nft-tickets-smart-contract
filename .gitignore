@@ -23,3 +23,7 @@ deployments
 
 #DS_STORE
 .DS_Store
+
+#Typechain
+typechain
+typechain-types

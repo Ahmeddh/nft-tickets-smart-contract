@@ -1,14 +1,10 @@
-require("@nomiclabs/hardhat-waffle")
-require("hardhat-gas-reporter")
-require("@nomiclabs/hardhat-etherscan")
-require("dotenv").config()
-require("solidity-coverage")
-require("hardhat-deploy")
-// You need to export an object to set up your config
-// Go to https://hardhat.org/config/ to learn more
-/**
- * @type import('hardhat/config').HardhatUserConfig
- */
+import "@nomiclabs/hardhat-waffle"
+import "hardhat-gas-reporter"
+import "@nomiclabs/hardhat-etherscan"
+import "dotenv/config"
+import "solidity-coverage"
+import "hardhat-deploy"
+import "@typechain/hardhat"
 
 const MAINNET_RPC_URL = process.env.MAINNET_RPC_URL || ""
 const COINMARKETCAP_API_KEY = process.env.COINMARKETCAP_API_KEY || ""
