@@ -1,6 +1,6 @@
 import { BigNumber } from "ethers"
 import { developmentChains } from "../helper-hardhat-config"
-import { verify } from "../utils/verify"
+import verify from "../utils/verify"
 import { HardhatRuntimeEnvironment } from "hardhat/types"
 import { DeployFunction } from "hardhat-deploy/types"
 

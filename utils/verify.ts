@@ -1,9 +1,9 @@
 // we can't have these functions in our `helper-hardhat-config`
 // since these use the hardhat library
 // and it would be a circular dependency
-const { run } = require("hardhat")
+import { run } from "hardhat"
 
-const verify = async (contractAddress, args) => {
+const verify = async (contractAddress: string, args: any[]) => {
     console.log("Verifying contract...")
     try {
         await run("verify:verify", {
@@ -19,6 +19,4 @@ const verify = async (contractAddress, args) => {
     }
 }
 
-module.exports = {
-    verify,
-}
+export default verify
