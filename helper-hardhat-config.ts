@@ -1,4 +1,4 @@
-const networkConfig = {
+export const networkConfig = {
     31337: {
         name: "localhost",
         ethUsdPriceFeed: "0x9326BFA02ADD2366b30bacB125260Af641031331",

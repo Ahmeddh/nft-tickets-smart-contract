@@ -5,16 +5,18 @@ import "dotenv/config"
 import "solidity-coverage"
 import "hardhat-deploy"
 import "@typechain/hardhat"
+import { HardhatUserConfig } from "hardhat/config";
 
-const MAINNET_RPC_URL = process.env.MAINNET_RPC_URL || ""
-const COINMARKETCAP_API_KEY = process.env.COINMARKETCAP_API_KEY || ""
-const GOERLI_RPC_URL =
+
+const MAINNET_RPC_URL: string = process.env.MAINNET_RPC_URL || ""
+const COINMARKETCAP_API_KEY: string = process.env.COINMARKETCAP_API_KEY || ""
+const GOERLI_RPC_URL: string =
     process.env.GOERLI_RPC_URL || "https://eth-goerli.alchemyapi.io/v2/your-api-key"
-const PRIVATE_KEY =
+const PRIVATE_KEY: string =
     process.env.PRIVATE_KEY || "0x11ee3108a03081fe260ecdc106554d09d9d1209bcafd46942b10e02943effc4a"
-const ETHERSCAN_API_KEY = process.env.ETHERSCAN_API_KEY || ""
+const ETHERSCAN_API_KEY: string = process.env.ETHERSCAN_API_KEY || ""
 
-module.exports = {
+const config: HardhatUserConfig = {
     defaultNetwork: "hardhat",
     networks: {
         hardhat: {
@@ -34,7 +36,6 @@ module.exports = {
             url: GOERLI_RPC_URL,
             accounts: [PRIVATE_KEY],
             chainId: 5,
-            blockConfirmations: 6,
         },
     },
     solidity: {
@@ -59,13 +60,7 @@ module.exports = {
     etherscan: {
         apiKey: ETHERSCAN_API_KEY,
     },
-    gasReporter: {
-        enabled: false,
-        currency: "USD",
-        outputFile: "gas-report.txt",
-        noColors: true,
-        coinmarketcap: COINMARKETCAP_API_KEY,
-    },
+
     namedAccounts: {
         deployer: {
             default: 0, // here this will by default take the first account as deployer
@@ -77,3 +72,4 @@ module.exports = {
         },
     },
 }
+export default config
