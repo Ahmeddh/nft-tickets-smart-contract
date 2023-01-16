@@ -67,10 +67,9 @@ const path = require("path")
                   const mintSupplies = [10, 10]
                   const tokenUri =
                       "ipfs://bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/"
-                  await expectRevert(
-                      factory.deploy(mintPrices, mintSupplies, tokenUri),
-                      "Invalid constructor arguments"
-                  )
+                  await expect(
+                      factory.deploy(mintPrices, mintSupplies, tokenUri)
+                  ).to.be.revertedWith("Invalid constructor arguments")
               })
           })
 
@@ -135,7 +134,7 @@ const path = require("path")
                       nftEventTickets.mint(5, 10, {
                           value: price.toString(),
                       })
-                  ).to.be.revertedWith("NftEventTickets__TokenIdDontExist")
+                  ).to.be.revertedWith("NftEventTickets__InvalidMintSupply")
               })
           })
 
@@ -159,7 +158,7 @@ const path = require("path")
                       nftEventTickets.mintBatch(ticketTypeIds, amounts, {
                           value: price.toString(),
                       })
-                  ).to.be.revertedWith("NftEventTickets__InvalidArguments")
+                  ).to.be.revertedWith("NftEventTickets__InvalidMintArguments")
               })
 
               // Check if the remaining token supply is less than or equal amount to mint
@@ -194,7 +193,7 @@ const path = require("path")
                       nftEventTickets.mintBatch(ticketTypeIds, amounts, {
                           value: price.toString(),
                       })
-                  ).to.be.revertedWith("NftEventTickets__TokenIdDontExist")
+                  ).to.be.revertedWith("NftEventTickets__InvalidMintSupply")
               })
 
               it("Check if it mint successfully and update the minted mapping", async () => {
