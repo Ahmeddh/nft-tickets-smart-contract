@@ -138,7 +138,7 @@ import { NftEventTickets } from "../../typechain-types";
                     nftEventTickets.mint(5, 10, {
                         value: price.toString(),
                     })
-                ).to.be.revertedWith("NftEventTickets__TokenIdDontExist")
+                ).to.be.revertedWith("NftEventTickets__InvalidMintSupply")
             })
         })
 
@@ -162,7 +162,7 @@ import { NftEventTickets } from "../../typechain-types";
                     nftEventTickets.mintBatch(ticketTypeIds, amounts, {
                         value: price.toString(),
                     })
-                ).to.be.revertedWith("NftEventTickets__InvalidArguments")
+                ).to.be.revertedWith("NftEventTickets__InvalidMintArguments")
             })
 
             // Check if the remaining token supply is less than or equal amount to mint
@@ -197,7 +197,7 @@ import { NftEventTickets } from "../../typechain-types";
                     nftEventTickets.mintBatch(ticketTypeIds, amounts, {
                         value: price.toString(),
                     })
-                ).to.be.revertedWith("NftEventTickets__TokenIdDontExist")
+                ).to.be.revertedWith("NftEventTickets__InvalidMintSupply")
             })
 
             it("Check if it mint successfully and update the minted mapping", async () => {

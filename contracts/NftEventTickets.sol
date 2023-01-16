@@ -5,8 +5,15 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol";
 import "@openzeppelin/contracts/utils/Strings.sol";
+import "./PriceConverter.sol";
 
+error NftEventTickets__InvalidConstructorArguments();
+error NftEventTickets__InvalidMintArguments(uint256 tokenIdsLength,uint256 amountsLength);
+error NftEventTickets__TokenIdDontExist();
+error NftEventTickets__InvalidMintSupply(uint256 availableSupply,uint256 amount);
+error NftEventTickets__ValueIsNotSufficient(uint256 totalCost, uint256 amountSent);
 contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
+    using PriceConverter for uint256;
     // Mapping for token prices
     mapping(uint256 => uint256) public prices;
 
@@ -19,7 +26,10 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
         uint256[] memory _supplies,
         string memory _tokenURI
     ) ERC1155(_tokenURI) {
-        require(_prices.length == _supplies.length, "Invalid constructor arguments");
+        if(_prices.length != _supplies.length)
+        {
+            revert NftEventTickets__InvalidConstructorArguments();
+        }
         for (uint256 i = 0; i < _prices.length; i++) {
             prices[i] = _prices[i];
             supplies[i] = _supplies[i];
@@ -64,7 +74,9 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     }
 
     function mintBatch(uint256[] memory ticketTypeIds, uint256[] memory amounts) public payable {
-        require(ticketTypeIds.length==amounts.length,"NftEventTickets__InvalidArguments");
+        if(ticketTypeIds.length!=amounts.length){
+            revert NftEventTickets__InvalidMintArguments(ticketTypeIds.length,amounts.length);
+        }
         _beforeTokenTransfer(msg.sender, address(this), msg.sender, ticketTypeIds, amounts, "0x00");
 
         _mintBatch(msg.sender, ticketTypeIds, amounts, "0x00");
@@ -83,16 +95,20 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
         uint256 totalCost = 0;
         // Loop through the token ids and check that they are valid
         for (uint256 i = 0; i < ids.length; i++) {
-            require(ids[i] >= 0 && ids[i] < s_tokenIdCount, "NftEventTickets__TokenIdDontExist");
-            require(
-                supplies[ids[i]] - totalSupply(ids[i]) >= amounts[i],
-                "NftEventTickets__InvalidMintSupply"
-            );
+            if(ids[i] <0 && ids[i] > s_tokenIdCount){
+                revert NftEventTickets__TokenIdDontExist();
+                }
+            if(supplies[ids[i]] - totalSupply(ids[i]) < amounts[i]){
+                revert NftEventTickets__InvalidMintSupply(supplies[ids[i]] - totalSupply(ids[i]), amounts[i]);
+            }
+            
             totalCost += amounts[i] * prices[i];
             // Update the total supply of the token id
             supplies[ids[i]] += amounts[i];
         }
-        require(msg.value == totalCost, "NftEventTickets__ValueIsNotSufficient");
+        if(msg.value != totalCost){
+            revert NftEventTickets__ValueIsNotSufficient( totalCost,msg.value);
+        }
     }
 
     function getPrice(uint256 tokenId) public view returns (uint256) {
