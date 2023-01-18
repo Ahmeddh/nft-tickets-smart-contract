@@ -5,8 +5,7 @@ import "dotenv/config"
 import "solidity-coverage"
 import "hardhat-deploy"
 import "@typechain/hardhat"
-import { HardhatUserConfig } from "hardhat/config";
-
+import { HardhatUserConfig } from "hardhat/config"
 
 const MAINNET_RPC_URL: string = process.env.MAINNET_RPC_URL || ""
 const COINMARKETCAP_API_KEY: string = process.env.COINMARKETCAP_API_KEY || ""

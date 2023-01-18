@@ -9,7 +9,6 @@ const deployNftEventTickets: DeployFunction = async (hre: HardhatRuntimeEnvironm
     const { deployer } = await getNamedAccounts()
     const { deploy, log } = deployments
 
-
     const mintPrices: BigNumber[] = [
         ethers.utils.parseEther("0.01"),
         ethers.utils.parseEther("0.05"),
@@ -26,7 +25,7 @@ const deployNftEventTickets: DeployFunction = async (hre: HardhatRuntimeEnvironm
     const nftEventTickets = await deploy("NftEventTickets", {
         from: deployer,
         args: args,
-        log: true
+        log: true,
     })
 
     log("---------------------------------------------------------------------------------")

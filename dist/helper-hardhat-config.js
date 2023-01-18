@@ -1,6 +1,10 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-exports.developmentChains = exports.INITIAL_PRICE = exports.INITIAL_ANSWER = exports.DECIMALS = void 0;
+"use strict"
+Object.defineProperty(exports, "__esModule", { value: true })
+exports.developmentChains =
+    exports.INITIAL_PRICE =
+    exports.INITIAL_ANSWER =
+    exports.DECIMALS =
+        void 0
 const networkConfig = {
     31337: {
         name: "localhost",
@@ -19,8 +23,8 @@ const networkConfig = {
         mintFee: "10000000000000000",
         subscriptionId: "5080", // add your ID here!
     },
-};
-exports.DECIMALS = "18";
-exports.INITIAL_ANSWER = "3000000000000000000000";
-exports.INITIAL_PRICE = 0.02e18;
-exports.developmentChains = ["hardhat", "localhost"];
+}
+exports.DECIMALS = "18"
+exports.INITIAL_ANSWER = "3000000000000000000000"
+exports.INITIAL_PRICE = 0.02e18
+exports.developmentChains = ["hardhat", "localhost"]

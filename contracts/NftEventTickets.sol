@@ -8,12 +8,16 @@ import "@openzeppelin/contracts/utils/Strings.sol";
 import "./PriceConverter.sol";
 
 error NftEventTickets__InvalidConstructorArguments();
-error NftEventTickets__InvalidMintArguments(uint256 tokenIdsLength,uint256 amountsLength);
+error NftEventTickets__InvalidMintArguments(uint256 tokenIdsLength, uint256 amountsLength);
 error NftEventTickets__TokenIdDontExist();
-error NftEventTickets__InvalidMintSupply(uint256 availableSupply,uint256 amount);
+error NftEventTickets__InvalidMintSupply(uint256 availableSupply, uint256 amount);
 error NftEventTickets__ValueIsNotSufficient(uint256 totalCost, uint256 amountSent);
+
 contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     using PriceConverter for uint256;
+
+    AggregatorV3Interface private s_priceFeed;
+
     // Mapping for token prices
     mapping(uint256 => uint256) public prices;
 
@@ -24,12 +28,13 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     constructor(
         uint256[] memory _prices,
         uint256[] memory _supplies,
-        string memory _tokenURI
+        string memory _tokenURI,
+        address _priceFeedAddress
     ) ERC1155(_tokenURI) {
-        if(_prices.length != _supplies.length)
-        {
+        if (_prices.length != _supplies.length) {
             revert NftEventTickets__InvalidConstructorArguments();
         }
+        s_priceFeed = AggregatorV3Interface(_priceFeedAddress);
         for (uint256 i = 0; i < _prices.length; i++) {
             prices[i] = _prices[i];
             supplies[i] = _supplies[i];
@@ -74,8 +79,8 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     }
 
     function mintBatch(uint256[] memory ticketTypeIds, uint256[] memory amounts) public payable {
-        if(ticketTypeIds.length!=amounts.length){
-            revert NftEventTickets__InvalidMintArguments(ticketTypeIds.length,amounts.length);
+        if (ticketTypeIds.length != amounts.length) {
+            revert NftEventTickets__InvalidMintArguments(ticketTypeIds.length, amounts.length);
         }
         _beforeTokenTransfer(msg.sender, address(this), msg.sender, ticketTypeIds, amounts, "0x00");
 
@@ -95,19 +100,22 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
         uint256 totalCost = 0;
         // Loop through the token ids and check that they are valid
         for (uint256 i = 0; i < ids.length; i++) {
-            if(ids[i] <0 && ids[i] > s_tokenIdCount){
+            if (ids[i] < 0 && ids[i] > s_tokenIdCount) {
                 revert NftEventTickets__TokenIdDontExist();
-                }
-            if(supplies[ids[i]] - totalSupply(ids[i]) < amounts[i]){
-                revert NftEventTickets__InvalidMintSupply(supplies[ids[i]] - totalSupply(ids[i]), amounts[i]);
             }
-            
+            if (supplies[ids[i]] - totalSupply(ids[i]) < amounts[i]) {
+                revert NftEventTickets__InvalidMintSupply(
+                    supplies[ids[i]] - totalSupply(ids[i]),
+                    amounts[i]
+                );
+            }
+
             totalCost += amounts[i] * prices[i];
             // Update the total supply of the token id
             supplies[ids[i]] += amounts[i];
         }
-        if(msg.value != totalCost){
-            revert NftEventTickets__ValueIsNotSufficient( totalCost,msg.value);
+        if (msg.value != totalCost) {
+            revert NftEventTickets__ValueIsNotSufficient(totalCost, msg.value);
         }
     }
 

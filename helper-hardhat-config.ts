@@ -22,5 +22,3 @@ export const DECIMALS: string = "18"
 export const INITIAL_ANSWER: string = "3000000000000000000000"
 export const INITIAL_PRICE: number = 0.02e18
 export const developmentChains: string[] = ["hardhat", "localhost"]
-
-

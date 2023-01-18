@@ -1,17 +1,19 @@
-"use strict";
-Object.defineProperty(exports, "__esModule", { value: true });
-require("@nomiclabs/hardhat-waffle");
-require("hardhat-gas-reporter");
-require("@nomiclabs/hardhat-etherscan");
-require("dotenv/config");
-require("solidity-coverage");
-require("hardhat-deploy");
-require("@typechain/hardhat");
-const MAINNET_RPC_URL = process.env.MAINNET_RPC_URL || "";
-const COINMARKETCAP_API_KEY = process.env.COINMARKETCAP_API_KEY || "";
-const GOERLI_RPC_URL = process.env.GOERLI_RPC_URL || "https://eth-goerli.alchemyapi.io/v2/your-api-key";
-const PRIVATE_KEY = process.env.PRIVATE_KEY || "0x11ee3108a03081fe260ecdc106554d09d9d1209bcafd46942b10e02943effc4a";
-const ETHERSCAN_API_KEY = process.env.ETHERSCAN_API_KEY || "";
+"use strict"
+Object.defineProperty(exports, "__esModule", { value: true })
+require("@nomiclabs/hardhat-waffle")
+require("hardhat-gas-reporter")
+require("@nomiclabs/hardhat-etherscan")
+require("dotenv/config")
+require("solidity-coverage")
+require("hardhat-deploy")
+require("@typechain/hardhat")
+const MAINNET_RPC_URL = process.env.MAINNET_RPC_URL || ""
+const COINMARKETCAP_API_KEY = process.env.COINMARKETCAP_API_KEY || ""
+const GOERLI_RPC_URL =
+    process.env.GOERLI_RPC_URL || "https://eth-goerli.alchemyapi.io/v2/your-api-key"
+const PRIVATE_KEY =
+    process.env.PRIVATE_KEY || "0x11ee3108a03081fe260ecdc106554d09d9d1209bcafd46942b10e02943effc4a"
+const ETHERSCAN_API_KEY = process.env.ETHERSCAN_API_KEY || ""
 module.exports = {
     defaultNetwork: "hardhat",
     networks: {
@@ -74,4 +76,4 @@ module.exports = {
             1: 1,
         },
     },
-};
+}
