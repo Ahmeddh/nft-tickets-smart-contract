@@ -12,6 +12,8 @@ error NftEventTickets__InvalidMintArguments(uint256 tokenIdsLength, uint256 amou
 error NftEventTickets__TokenIdDontExist();
 error NftEventTickets__InvalidMintSupply(uint256 availableSupply, uint256 amount);
 error NftEventTickets__ValueIsNotSufficient(uint256 totalCost, uint256 amountSent);
+error NftEventTickets__WithdrawFailed();
+error NftEventTickets__ContractHasNoBalance();
 
 contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     // using PriceConverter for uint256;
@@ -118,6 +120,21 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
         }
         if (msg.value != totalCost) {
             revert NftEventTickets__ValueIsNotSufficient(totalCost, msg.value);
+        }
+    }
+
+    function withdraw() public payable onlyOwner {
+        //revert if contract has no balance
+        if (address(this).balance <= 0) {
+            revert NftEventTickets__ContractHasNoBalance();
+        }
+
+        // Withdraw balance to owner
+        (bool success, ) = payable(msg.sender).call{value: address(this).balance}("");
+
+        // Revert in case of error
+        if (!success) {
+            revert NftEventTickets__WithdrawFailed();
         }
     }
 
