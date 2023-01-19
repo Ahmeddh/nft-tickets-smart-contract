@@ -219,4 +219,62 @@ const path = require("path")
                   )
               })
           })
+          describe("Withdraw function tests", () => {
+              //revert if contract has no balance
+              it("Revert if contract has no balance", async () => {
+                  await expect(nftEventTickets.withdraw()).to.be.revertedWith(
+                      "NftEventTickets__ContractHasNoBalance"
+                  )
+              })
+
+              //revert if the sender is not the owner
+              it("Revert if the sender is not the owner", async () => {
+                  let nftEventTicketsNotOwner, user
+                  const accounts = await ethers.getSigners()
+                  user = accounts[1]
+                  nftEventTicketsNotOwner = await ethers.getContract("NftEventTickets", user)
+                  //mint some tokens
+                  const ticketTypeIds = [0, 1, 2]
+                  const amounts = [1, 2, 2]
+                  const price = ethers.utils.parseEther((0.01 + 0.05 * 2 + 0.1 * 2).toString())
+                  const tx = await nftEventTickets.mintBatch(ticketTypeIds, amounts, {
+                      value: price.toString(),
+                  })
+                  await tx.wait(1)
+                  await expect(nftEventTicketsNotOwner.withdraw()).to.be.revertedWith(
+                      "Ownable: caller is not the owner"
+                  )
+              })
+
+              it("Withdraw the correct amount from contract", async () => {
+                  //mint some tokens
+                  const ticketTypeIds = [0, 1, 2]
+                  const amounts = [1, 2, 2]
+                  const price = ethers.utils.parseEther((0.01 + 0.05 * 2 + 0.1 * 2).toString())
+                  const tx = await nftEventTickets.mintBatch(ticketTypeIds, amounts, {
+                      value: price.toString(),
+                  })
+                  await tx.wait(1)
+                  const balanceBeforeWithdraw = await deployer.getBalance()
+                  const withdrawTx = await nftEventTickets.withdraw()
+                  /*const withdrawTxReceipt =*/ await withdrawTx.wait(1)
+                  const balanceAfterWithdraw = await deployer.getBalance()
+                  const contractBalanceAfterWithdraw = await ethers.provider.getBalance(
+                      nftEventTickets.address
+                  )
+                  // Hard to get the exact amount because of gas usage difference
+                  // const gasPrice = await deployer.provider.getGasPrice()
+                  // const totalGasCost = withdrawTxReceipt.gasUsed.mul(gasPrice)
+                  // const actualGasPrice = totalGasCost.div(withdrawTxReceipt.gasUsed)
+                  assert.equal(
+                      contractBalanceAfterWithdraw.toString(),
+                      "0",
+                      "Contract balance wasnt withdrawn"
+                  )
+                  assert(
+                      balanceAfterWithdraw.toString() > balanceBeforeWithdraw.toString(),
+                      "Withdraw amount is invalid"
+                  )
+              })
+          })
       })

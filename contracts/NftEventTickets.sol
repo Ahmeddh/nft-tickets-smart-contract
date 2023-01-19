@@ -7,10 +7,13 @@ import "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol";
 import "@openzeppelin/contracts/utils/Strings.sol";
 
 error NftEventTickets__InvalidConstructorArguments();
-error NftEventTickets__InvalidMintArguments(uint256 tokenIdsLength,uint256 amountsLength);
+error NftEventTickets__InvalidMintArguments(uint256 tokenIdsLength, uint256 amountsLength);
 error NftEventTickets__TokenIdDontExist();
-error NftEventTickets__InvalidMintSupply(uint256 availableSupply,uint256 amount);
+error NftEventTickets__InvalidMintSupply(uint256 availableSupply, uint256 amount);
 error NftEventTickets__ValueIsNotSufficient(uint256 totalCost, uint256 amountSent);
+error NftEventTickets__WithdrawFailed();
+error NftEventTickets__ContractHasNoBalance();
+
 contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     // Mapping for token prices
     mapping(uint256 => uint256) public prices;
@@ -24,8 +27,7 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
         uint256[] memory _supplies,
         string memory _tokenURI
     ) ERC1155(_tokenURI) {
-        if(_prices.length != _supplies.length)
-        {
+        if (_prices.length != _supplies.length) {
             revert NftEventTickets__InvalidConstructorArguments();
         }
         for (uint256 i = 0; i < _prices.length; i++) {
@@ -72,8 +74,8 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     }
 
     function mintBatch(uint256[] memory ticketTypeIds, uint256[] memory amounts) public payable {
-        if(ticketTypeIds.length!=amounts.length){
-            revert NftEventTickets__InvalidMintArguments(ticketTypeIds.length,amounts.length);
+        if (ticketTypeIds.length != amounts.length) {
+            revert NftEventTickets__InvalidMintArguments(ticketTypeIds.length, amounts.length);
         }
         _beforeTokenTransfer(msg.sender, address(this), msg.sender, ticketTypeIds, amounts, "0x00");
 
@@ -93,19 +95,37 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
         uint256 totalCost = 0;
         // Loop through the token ids and check that they are valid
         for (uint256 i = 0; i < ids.length; i++) {
-            if(ids[i] <0 && ids[i] > s_tokenIdCount){
+            if (ids[i] < 0 && ids[i] > s_tokenIdCount) {
                 revert NftEventTickets__TokenIdDontExist();
-                }
-            if(supplies[ids[i]] - totalSupply(ids[i]) < amounts[i]){
-                revert NftEventTickets__InvalidMintSupply(supplies[ids[i]] - totalSupply(ids[i]), amounts[i]);
             }
-            
+            if (supplies[ids[i]] - totalSupply(ids[i]) < amounts[i]) {
+                revert NftEventTickets__InvalidMintSupply(
+                    supplies[ids[i]] - totalSupply(ids[i]),
+                    amounts[i]
+                );
+            }
+
             totalCost += amounts[i] * prices[i];
             // Update the total supply of the token id
             supplies[ids[i]] += amounts[i];
         }
-        if(msg.value != totalCost){
-            revert NftEventTickets__ValueIsNotSufficient( totalCost,msg.value);
+        if (msg.value != totalCost) {
+            revert NftEventTickets__ValueIsNotSufficient(totalCost, msg.value);
+        }
+    }
+
+    function withdraw() public payable onlyOwner {
+        //revert if contract has no balance
+        if (address(this).balance <= 0) {
+            revert NftEventTickets__ContractHasNoBalance();
+        }
+
+        // Withdraw balance to owner
+        (bool success, ) = payable(msg.sender).call{value: address(this).balance}("");
+
+        // Revert in case of error
+        if (!success) {
+            revert NftEventTickets__WithdrawFailed();
         }
     }
 
