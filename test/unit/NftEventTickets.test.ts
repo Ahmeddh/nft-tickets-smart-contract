@@ -269,7 +269,7 @@ import { NftEventTickets } from "../../typechain-types"
                 await tx.wait(1)
                 const balanceBeforeWithdraw = await deployer.getBalance()
                 const withdrawTx = await nftEventTickets.withdraw()
-                const withdrawTxReceipt = await withdrawTx.wait(1)
+                /*const withdrawTxReceipt =*/ await withdrawTx.wait(1)
                 const balanceAfterWithdraw = await deployer.getBalance()
                 const contractBalanceAfterWithdraw = await ethers.provider.getBalance(nftEventTickets.address)
                 // Hard to get the exact amount because of gas usage difference 
