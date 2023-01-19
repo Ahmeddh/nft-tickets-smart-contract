@@ -5,7 +5,7 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol";
 import "@openzeppelin/contracts/utils/Strings.sol";
-import "./PriceConverter.sol";
+// import "./PriceConverter.sol";
 
 error NftEventTickets__InvalidConstructorArguments();
 error NftEventTickets__InvalidMintArguments(uint256 tokenIdsLength, uint256 amountsLength);
@@ -14,9 +14,9 @@ error NftEventTickets__InvalidMintSupply(uint256 availableSupply, uint256 amount
 error NftEventTickets__ValueIsNotSufficient(uint256 totalCost, uint256 amountSent);
 
 contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
-    using PriceConverter for uint256;
+    // using PriceConverter for uint256;
 
-    AggregatorV3Interface private s_priceFeed;
+    // AggregatorV3Interface private s_priceFeed;
 
     // Mapping for token prices
     mapping(uint256 => uint256) public prices;
