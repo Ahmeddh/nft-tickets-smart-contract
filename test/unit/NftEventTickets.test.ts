@@ -276,7 +276,7 @@ import { NftEventTickets } from "../../typechain-types"
                 // const gasPrice = await deployer.provider.getGasPrice()
                 // const totalGasCost = withdrawTxReceipt.gasUsed.mul(gasPrice)
                 // const actualGasPrice = totalGasCost.div(withdrawTxReceipt.gasUsed)
-                assert.equal(contractBalanceAfterWithdraw, 0, "Contract balance wasnt withdrawn")
+                assert.equal(contractBalanceAfterWithdraw.toString(), "0", "Contract balance wasnt withdrawn")
                 assert(balanceAfterWithdraw.toString() > balanceBeforeWithdraw.toString(), "Withdraw amount is invalid")
             })
         })
