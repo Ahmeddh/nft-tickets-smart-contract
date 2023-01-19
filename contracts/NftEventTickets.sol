@@ -28,13 +28,15 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     constructor(
         uint256[] memory _prices,
         uint256[] memory _supplies,
-        string memory _tokenURI,
-        address _priceFeedAddress
-    ) ERC1155(_tokenURI) {
+        string memory _tokenURI
+    )
+        // address _priceFeedAddress
+        ERC1155(_tokenURI)
+    {
         if (_prices.length != _supplies.length) {
             revert NftEventTickets__InvalidConstructorArguments();
         }
-        s_priceFeed = AggregatorV3Interface(_priceFeedAddress);
+        // s_priceFeed = AggregatorV3Interface(_priceFeedAddress);
         for (uint256 i = 0; i < _prices.length; i++) {
             prices[i] = _prices[i];
             supplies[i] = _supplies[i];
