@@ -5,7 +5,6 @@ import "@openzeppelin/contracts/access/Ownable.sol";
 import "@openzeppelin/contracts/security/Pausable.sol";
 import "@openzeppelin/contracts/token/ERC1155/extensions/ERC1155Supply.sol";
 import "@openzeppelin/contracts/utils/Strings.sol";
-// import "./PriceConverter.sol";
 
 error NftEventTickets__InvalidConstructorArguments();
 error NftEventTickets__InvalidMintArguments(uint256 tokenIdsLength, uint256 amountsLength);
