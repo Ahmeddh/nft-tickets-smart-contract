@@ -69,7 +69,31 @@ const path = require("path")
                       "ipfs://bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/"
                   await expect(
                       factory.deploy(mintPrices, mintSupplies, tokenUri)
-                  ).to.be.revertedWith("Invalid constructor arguments")
+                  ).to.be.revertedWith("NftEventTickets__InvalidConstructorArguments")
+              })
+
+              it("Emit event when paramaters inititialized succesfully", async () => {
+                  const filePath = path.resolve(
+                      __dirname,
+                      "../../",
+                      "constants/NFT_EVENT_TICKETS.json"
+                  )
+                  const file = fs.readFileSync(filePath, "utf8")
+                  const contractData = JSON.parse(file)
+                  const abi = contractData.abi
+                  const bytecode = contractData.bytecode
+                  const factory = new ethers.ContractFactory(abi, bytecode, deployer)
+                  const mintPrices = [
+                      ethers.utils.parseEther("0.01"),
+                      ethers.utils.parseEther("0.05"),
+                      ethers.utils.parseEther("0.1"),
+                  ]
+                  const mintSupplies = [10, 20, 50]
+                  const tokenUri =
+                      "ipfs://bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/"
+                  const contract = await factory.deploy(mintPrices, mintSupplies, tokenUri)
+                  const tx = contract.deployTransaction
+                  await expect(tx).to.emit(contract, "EventCreated")
               })
           })
 
