@@ -15,9 +15,13 @@ error NftEventTickets__WithdrawFailed();
 error NftEventTickets__ContractHasNoBalance();
 
 contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
-    // using PriceConverter for uint256;
-
-    // AggregatorV3Interface private s_priceFeed;
+    // Events
+    event EventCreated(
+        uint256[] indexed _prices,
+        uint256[] indexed _supplies,
+        string _tokenURI,
+        uint256 tokenIdCount
+    );
 
     // Mapping for token prices
     mapping(uint256 => uint256) public prices;
@@ -43,6 +47,7 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
             supplies[i] = _supplies[i];
             s_tokenIdCount++;
         }
+        emit EventCreated(_prices, _supplies, _tokenURI, s_tokenIdCount);
     }
 
     function uri(uint256 _tokenid) public pure override returns (string memory) {
