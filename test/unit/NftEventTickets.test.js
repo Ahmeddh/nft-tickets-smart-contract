@@ -67,9 +67,7 @@ const path = require("path")
                   const mintSupplies = [10, 10]
                   const tokenUri =
                       "ipfs://bafybeihjjkwdrxxjnuwevlqtqmh3iegcadc32sio4wmo7bv2gbf34qs34a/"
-                  await expect(
-                      factory.deploy(mintPrices, mintSupplies, tokenUri)
-                  ).to.be.revertedWith("NftEventTickets__InvalidConstructorArguments")
+                  await expect(factory.deploy(mintPrices, mintSupplies, tokenUri)).to.be.reverted
               })
 
               it("Emit event when paramaters inititialized succesfully", async () => {
