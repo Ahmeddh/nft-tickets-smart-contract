@@ -34,10 +34,7 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
         uint256[] memory _prices,
         uint256[] memory _supplies,
         string memory _tokenURI
-    )
-        // address _priceFeedAddress
-        ERC1155(_tokenURI)
-    {
+    ) ERC1155(_tokenURI) {
         if (_prices.length != _supplies.length) {
             revert NftEventTickets__InvalidConstructorArguments();
         }
@@ -62,7 +59,7 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
     }
 
     function _isValidSupply(uint256 tokenId, uint256 amount) internal view returns (bool) {
-        return supplies[tokenId] >= amount;
+        return supplies[tokenId] - totalSupply(tokenId) >= amount;
     }
 
     function mint(uint256 tokenId, uint256 amount) public payable {
@@ -111,7 +108,7 @@ contract NftEventTickets is ERC1155Supply, Ownable, Pausable {
             if (ids[i] < 0 && ids[i] > s_tokenIdCount) {
                 revert NftEventTickets__TokenIdDontExist();
             }
-            if (supplies[ids[i]] - totalSupply(ids[i]) < amounts[i]) {
+            if (!_isValidSupply(ids[i], amounts[i])) {
                 revert NftEventTickets__InvalidMintSupply(
                     supplies[ids[i]] - totalSupply(ids[i]),
                     amounts[i]
